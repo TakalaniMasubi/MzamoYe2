@@ -1,0 +1,26 @@
+# Dependencies
+/vendor/
+
+# Environment
+.env
+
+# Storage (keep dirs, ignore contents)
+/storage/logs/*
+/storage/cache/*
+/storage/uploads/*
+!/storage/logs/.gitkeep
+!/storage/cache/.gitkeep
+!/storage/uploads/.gitkeep
+
+# Public uploads
+/public/uploads/*
+!/public/uploads/.gitkeep
+
+# PHPUnit
+/.phpunit.cache/
+.phpunit.result.cache
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
