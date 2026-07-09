@@ -1,0 +1,82 @@
+services:
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: mzamo_nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/html:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - php
+    networks:
+      - mzamo
+
+  php:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: mzamo_php
+    volumes:
+      - ./:/var/www/html
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_DATABASE: mzamo
+      DB_USERNAME: mzamo
+      DB_PASSWORD: mzamo
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - mzamo
+
+  mysql:
+    image: mysql:8.0
+    container_name: mzamo_mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_DATABASE: mzamo
+      MYSQL_USER: mzamo
+      MYSQL_PASSWORD: mzamo
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - mzamo_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - mzamo
+
+  redis:
+    image: redis:7-alpine
+    container_name: mzamo_redis
+    ports:
+      - "6379:6379"
+    networks:
+      - mzamo
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: mzamo_mailpit
+    ports:
+      - "8025:8025"   # web UI
+      - "1025:1025"   # SMTP
+    networks:
+      - mzamo
+
+networks:
+  mzamo:
+    driver: bridge
+
+volumes:
+  mzamo_mysql_data:
